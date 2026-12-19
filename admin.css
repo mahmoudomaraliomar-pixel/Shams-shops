@@ -1,0 +1,76 @@
+/* ===== لوحة التحكم متجاوبة (بيتحمّل بعد style.css) ===== */
+body{overflow-x:hidden;overflow-x:clip}
+main{padding:16px 4%}
+#dash,#login{min-width:0}
+header{flex-wrap:nowrap;gap:10px}
+header .logo{min-width:0;text-align:start;line-height:1.25}
+header>span:last-child{flex:none}
+.tabs{flex-wrap:wrap}.tabs button{white-space:nowrap}
+.box input,.box select,.box textarea{max-width:100%}
+.tots>*{white-space:nowrap}
+td,th{vertical-align:middle}
+td img{border-radius:8px}
+.box>label{display:block;margin-top:10px}.box>small{display:block;margin:4px 0}
+input[type=month]{min-width:170px}
+
+@media(max-width:700px){
+ header{padding:10px 3%}
+ header .logo{font-size:1.1rem}
+ #al{padding:6px 12px!important;font-size:.85rem}
+ #sh{font-size:.85rem;white-space:nowrap}
+ main{padding:12px 3%}
+ #login{margin:30px auto!important}
+
+ /* التابات: شبكة 3 × 2 تبان كلها من غير سكرول */
+ .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+ .tabs button{padding:8px 4px;font-size:.85rem;line-height:1.25;min-height:46px;white-space:normal}
+
+ .box{padding:12px;border-radius:16px;margin-bottom:12px}
+ .box h3{font-size:1.05rem}
+ /* حقول الفورم تنزل تحت بعض لما تضيق */
+ .box .row:not(.cr)>input:not([type=checkbox]):not([type=color]),.box .row:not(.cr)>select{flex:1 1 140px!important;min-width:0;width:auto}
+ .box .row>button{flex:0 0 auto}
+ .box .row:not(.cr)>input[type=month]{flex:1 1 180px!important}
+ .cr>input[type=color]{flex:0 0 46px!important}
+ .cr>input[type=number]{flex:0 0 84px!important;width:84px!important}
+ .cr>input:not([type]){flex:1 1 130px!important;min-width:0!important}
+
+ /* رأس الطلب */
+ .oh{display:flex;flex-wrap:wrap;gap:8px}
+ .oh>b{flex:1 1 100%;font-size:.95rem;word-break:break-all}
+ .oh>span{font-size:.85rem}
+ .oh>select,.oh>label{flex:1 1 100%}
+ .oh>button{flex:1}
+ .tots{justify-content:flex-start;gap:6px 14px}
+
+ .kpi{grid-template-columns:1fr 1fr;gap:8px}.kpi div{padding:10px}.kpi b{font-size:1.05rem}
+ .bars{height:90px}
+ .gv{grid-template-columns:1fr 1fr;gap:8px}
+ .gv label{flex-direction:column;align-items:stretch;gap:4px}.gv input{width:100%}
+ .card .row button{flex:1 1 70px;padding:6px 8px;font-size:.85rem}
+ .card h3{font-size:.9rem}
+}
+
+/* الجداول تتحول لكروت لحد عرض التابلت */
+@media(max-width:820px){
+ /* الجداول تتحول لكروت */
+ table.rt,table.rt tbody{display:block;width:100%}
+ table.rt tr:first-child{display:none}
+ table.rt tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:3px 14px;padding:10px 0;border-bottom:1px solid #efe5c8}
+ table.rt tr:last-child{border-bottom:0}
+ table.rt td{display:flex;justify-content:space-between;align-items:center;gap:6px;border:0;padding:2px 0;min-width:0;font-size:.9rem;word-break:break-word}
+ table.rt td[data-l]:before{content:attr(data-l);color:#6b7390;font-size:.78rem;flex:none}
+ table.rt td.nm{grid-column:1/-1;font-weight:600;font-size:.95rem}
+ table.rt td.act{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap;gap:8px;padding-top:4px}
+ table.rt.inv tr{grid-template-columns:56px 1fr 1fr}
+ table.rt.inv td.img{grid-row:1/span 3}
+ table.rt.inv td.img img{width:52px;height:66px;object-fit:cover}
+ table.rt.inv td.nm,table.rt.inv td.ln{grid-column:2/-1}
+ table.rt.inv td.ln{font-weight:600;color:var(--p)}
+
+}
+
+/* الشاشات الصغيرة جداً: حقول النص تاخد سطر كامل عشان الـ placeholder يبان */
+@media(max-width:480px){
+ #dash .box .row:not(.cr)>input:not([type]):not(:has(+button)),#dash .box .row:not(.cr)>input[type=text]:not(:has(+button)){flex:1 1 100%!important}
+}
