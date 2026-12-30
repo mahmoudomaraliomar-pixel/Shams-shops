@@ -74,3 +74,12 @@ input[type=month]{min-width:170px}
 @media(max-width:480px){
  #dash .box .row:not(.cr)>input:not([type]):not(:has(+button)),#dash .box .row:not(.cr)>input[type=text]:not(:has(+button)){flex:1 1 100%!important}
 }
+
+/* ===== v4 ===== */
+.tabs button.off,button.off{background:#fff;color:var(--l);border:1.5px solid var(--ln)}
+.dgr,.dgr:hover{background:transparent;color:#a33a2c;box-shadow:inset 0 0 0 1.5px #dcb0a8}.dgr:hover{background:#fbeeeb}
+.row .btn,.row button{padding:8px 18px;font-size:.9rem}
+.kpi div{box-shadow:none;border:1px solid var(--ln)}
+.card .row{margin-top:auto}.lwl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lwl a{border:1px solid var(--ln);border-radius:20px;padding:4px 12px;font-size:.85rem}.lwl b{color:#8a5a00}.lwl b.z{color:#a33a2c}
+@media(max-width:800px){body{padding-bottom:0}#toast{bottom:30px}.oh>.btn{flex:1;text-align:center}}
+@media(max-width:700px){.tabs{grid-template-columns:repeat(4,1fr)}.tabs button{font-size:.78rem;border-radius:14px}}
