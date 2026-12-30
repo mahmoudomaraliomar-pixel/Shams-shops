@@ -28,6 +28,8 @@ const hasData=it=>[it.img,...(Array.isArray(it.imgs)?it.imgs:[])].some(v=>typeof
 async function ext(st,it){const fix=async v=>{if(typeof v!=='string'||!DU.test(v))return v;const id=createHash('sha1').update(v).digest('hex').slice(0,24);await st.putImg(id,v);return'/api?a=img&id='+id};
  if(it.img)it.img=await fix(it.img);if(Array.isArray(it.imgs))it.imgs=await Promise.all(it.imgs.map(fix));return it}
 const key=i=>i.pid+'|'+(i.cid||'');
+// الديبوزيت المطلوب للقطعة (مايزيدش عن سعرها بعد الخصم)
+const depOf=(p,price)=>Math.min(price,Math.max(0,Math.round(+p.dep)||0));
 const need=o=>{const m={};for(const i of o.items)m[key(i)]=(m[key(i)]||0)+i.q;return m};
 const avail=(p,cid)=>{if(p.colors&&p.colors.length){const c=p.colors.find(c=>c.id==cid);return c?c.stock:0}return p.stock==null?Infinity:p.stock};
 async function lack(st,m){for(const[k,q]of Object.entries(m)){const[pid,cid]=k.split('|'),p=await st.get('products',pid);if(p&&avail(p,cid)<q)return{error:'stock',name:p.name,left:avail(p,cid)}}return null}
@@ -64,13 +66,13 @@ if(a==='register'||a==='login'){if(!SEC())return[503,{}];
 if(a==='track'){if(await over(st,'trk:'+ip,40,600))return[429,{error:'slow'}];
  const id=dig(S(b.id,20)).replace(/\D/g,''),ph=tel(b.phone).slice(-10),o=id&&ph.length===10?await st.get('orders',id):null;
  if(!o||tel(o.phone).slice(-10)!==ph)return[404,{}];
- return[200,{id:o.id,date:o.date,status:o.status,total:o.total,items:o.items.map(({name,en,size,cname,cen,q})=>({name,en,size,cname,cen,q}))}]}
+ return[200,{id:o.id,date:o.date,status:o.status,total:o.total,paid:!!o.paid,dep:o.dep||0,depGot:o.depGot||0,items:o.items.map(({name,en,size,cname,cen,q})=>({name,en,size,cname,cen,q}))}]}
 if(a==='coupon'){if(await over(st,'cpn:'+ip,40,600))return[429,{error:'slow'}];const c=await coupon(st,b.code);return c?[200,{code:c.code,pct:c.pct,min:c.min}]:[404,{error:'coupon'}]}
 if(a==='neworder'){if(await over(st,'ord:'+ip,30,600))return[429,{error:'slow'}];const ps=await st.all('products'),items=[];
  for(const i of b.items||[]){const p=ps.find(x=>x.id==i.id);if(!p)continue;let c=null;
   if(p.colors&&p.colors.length){c=p.colors.find(x=>x.id==i.cid);if(!c)return[400,{}]}
   const z=sizes(p);if(z.length&&!z.includes(String(i.size)))return[400,{error:'size',name:p.name}];
-  items.push({pid:p.id,name:p.name,en:p.en||'',size:S(i.size,30),cid:c?c.id:'',cname:c?c.name:'',cen:c?c.en||'':'',hex:c?c.hex:'',q:Math.min(99,Math.max(1,+i.q|0)),price:Math.round(p.price*(1-(p.disc||0)/100)),cost:+p.cost||0})}
+  items.push({pid:p.id,name:p.name,en:p.en||'',size:S(i.size,30),cid:c?c.id:'',cname:c?c.name:'',cen:c?c.en||'':'',hex:c?c.hex:'',q:Math.min(99,Math.max(1,+i.q|0)),price:Math.round(p.price*(1-(p.disc||0)/100)),cost:+p.cost||0});const it=items[items.length-1];it.dep=depOf(p,it.price)}
  const cf=await conf(st),gov=cf.govs.find(g=>g.ar===b.city),phone=tel(b.phone);
  if(!items.length||!b.name||!b.phone||!b.address||!gov||!PAY.includes(b.pay))return[400,{}];if(!TEL.test(phone))return[400,{error:'phone'}];
  for(const i of items){const p=ps.find(x=>x.id==i.pid);if(p&&p.pay&&p.pay.length&&!p.pay.includes(b.pay))return[400,{error:'pay',name:p.name}]}
@@ -79,9 +81,10 @@ if(a==='neworder'){if(await over(st,'ord:'+ip,30,600))return[429,{error:'slow'}]
  if(b.coupon&&(!cp||sub<cp.min))return[400,{error:'coupon'}];
  const dc=cp?Math.round(sub*cp.pct/100):0,ship=cf.free&&sub-dc>=cf.free?0:gov.fee,total=sub-dc+ship;
  // لو السعر أو الشحن اتغير والعميلة فاتحة الصفحة، منسجلش طلب بإجمالي غير اللي شافته
- if(b.exp!=null&&+b.exp!==total)return[409,{error:'price'}];
- const o={id:Date.now(),date:new Date().toISOString(),status:'جديد',name:S(b.name,100),phone,city:gov.ar,address:S(b.address,300),note:S(b.note,500),pay:b.pay,payref:S(b.payref,30),paid:false,uid:u?u.id:null,items,sub,coupon:cp?cp.code:'',dc,ship,total};
- await st.set('orders',o);if(u){u.city=gov.ar;u.address=o.address;await st.set('customers',u)}return[200,{id:o.id,total:o.total}]}
+ const dep=Math.min(total,items.reduce((t,i)=>t+i.dep*i.q,0));
+ if((b.exp!=null&&+b.exp!==total)||(b.expdep!=null&&+b.expdep!==dep))return[409,{error:'price'}];
+ const o={id:Date.now(),date:new Date().toISOString(),status:'جديد',name:S(b.name,100),phone,city:gov.ar,address:S(b.address,300),note:S(b.note,500),pay:b.pay,payref:S(b.payref,30),paid:false,uid:u?u.id:null,items,sub,coupon:cp?cp.code:'',dc,ship,total,dep,depGot:0};
+ await st.set('orders',o);if(u){u.city=gov.ar;u.address=o.address;await st.set('customers',u)}return[200,{id:o.id,total:o.total,dep}]}
 if(!ok)return[401,{}];
 if(a==='migrate'){const t0=Date.now(),keys=await st.keys('products');let n=0,more=0;
  for(let i=0;i<keys.length&&!more;i+=4){if(Date.now()-t0>8000){more=1;break}
@@ -90,10 +93,13 @@ if(a==='migrate'){const t0=Date.now(),keys=await st.keys('products');let n=0,mor
 if(a==='delcustomer'){await st.del('customers',b.id);return[200,{ok:1}]}
 if(a==='setpw'){const c=await st.get('customers',b.id),pw=S(b.password,100);if(!c||pw.length<6)return[400,{error:'invalid'}];c.salt=randomBytes(16).toString('hex');c.hash=hsh(pw,c.salt);await st.set('customers',c);return[200,{ok:1}]}
 if(a==='status'){const o=await st.get('orders',b.id);if(!o||!ST.includes(b.status))return[404,{}];const want=HOLD.includes(b.status);
+ // المنتج اللي محتاج ديبوزيت مايتشحنش قبل ما الديبوزيت يوصل
+ if(HOLD.indexOf(b.status)>0&&o.dep&&!o.paid&&(o.depGot||0)<o.dep)return[409,{error:'deposit',dep:o.dep,got:o.depGot||0}];
  if(want&&!o.held){const lk=await lack(st,need(o));if(lk)return[409,lk];await adj(st,o,-1);o.held=true}
  else if(!want&&o.held){await adj(st,o,1);o.held=false}
  o.status=b.status;await st.set('orders',o);return[200,{ok:1}]}
 if(a==='paid'){const o=await st.get('orders',b.id);if(!o)return[404,{}];o.paid=!!b.paid;await st.set('orders',o);return[200,{ok:1}]}
+if(a==='deposit'){const o=await st.get('orders',b.id);if(!o)return[404,{}];o.depGot=Math.min(o.total,Math.max(0,Math.round(+b.got)||0));await st.set('orders',o);return[200,{ok:1}]}
 if(a==='settings'){await st.set('settings',{id:1,fees:b.fees||{},free:Math.max(0,+b.free||0)});return[200,{ok:1}]}
 if(!K.includes(a))return[400,{}];
 if(a==='orders'&&b.op==='del'){const o=await st.get('orders',b.id);if(o&&o.held)await adj(st,o,1)}

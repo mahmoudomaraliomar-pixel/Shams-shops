@@ -83,3 +83,5 @@ input[type=month]{min-width:170px}
 .card .row{margin-top:auto}.lwl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lwl a{border:1px solid var(--ln);border-radius:20px;padding:4px 12px;font-size:.85rem}.lwl b{color:#8a5a00}.lwl b.z{color:#a33a2c}
 @media(max-width:800px){body{padding-bottom:0}#toast{bottom:30px}.oh>.btn{flex:1;text-align:center}}
 @media(max-width:700px){.tabs{grid-template-columns:repeat(4,1fr)}.tabs button{font-size:.78rem;border-radius:14px}}
+
+#pdl[hidden]{display:none}.dpq{display:flex;gap:8px;align-items:center;margin:12px 0}.dpq input{width:auto;margin:0}.dpb{background:#fbeeeb;color:#a33a2c;border-radius:10px;padding:9px 13px;margin:10px 0}.dpb.ok{background:#e4f1e6;color:#205c38}.dpb label{display:flex;gap:8px;align-items:center}.dpb input{width:110px;margin:0}

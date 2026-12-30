@@ -167,3 +167,5 @@ input,textarea,select,.pd select{border-width:1px;border-color:#d9c3ad;backgroun
 [dir=rtl] input[type=tel],[dir=rtl] input[inputmode]{text-align:right}
 @media(max-width:800px){.gm{aspect-ratio:1/1.12}.gm img{object-position:top}}
 .ctg{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}@media(max-width:600px){.ctg{grid-template-columns:1fr 1fr}}
+
+.dep{background:#f3e6d8;color:#6f4a32;border-inline-start:3px solid #a8693b;border-radius:8px;padding:9px 13px;margin:10px 0;font-size:.9rem;font-weight:600}.sm .r b{white-space:nowrap}.sm .dpr{color:#a8693b;font-weight:600}
